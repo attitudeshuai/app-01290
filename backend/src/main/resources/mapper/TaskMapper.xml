@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.notebook.mapper.TaskMapper">
+
+    <resultMap id="TaskResultMap" type="com.notebook.entity.Task">
+        <id column="id" property="id"/>
+        <result column="task_name" property="taskName"/>
+        <result column="task_desc" property="taskDesc"/>
+        <result column="course_id" property="courseId"/>
+        <result column="teacher_id" property="teacherId"/>
+        <result column="class_id" property="classId"/>
+        <result column="task_type" property="taskType"/>
+        <result column="deadline" property="deadline"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="course_name" property="courseName"/>
+        <result column="teacher_name" property="teacherName"/>
+        <result column="class_name" property="className"/>
+        <result column="submit_count" property="submitCount"/>
+        <result column="total_count" property="totalCount"/>
+    </resultMap>
+
+    <!-- 分页查询任务列表 -->
+    <select id="selectTaskPage" resultMap="TaskResultMap">
+        SELECT t.*, c.course_name, u.real_name as teacher_name, cl.class_name,
+               (SELECT COUNT(*) FROM task_submit ts WHERE ts.task_id = t.id) as submit_count,
+               (SELECT COUNT(*) FROM sys_user su WHERE su.class_id = t.class_id AND su.role_id = 4) as total_count
+        FROM task t
+        LEFT JOIN course c ON t.course_id = c.id
+        LEFT JOIN sys_user u ON t.teacher_id = u.id
+        LEFT JOIN sys_class cl ON t.class_id = cl.id
+        <where>
+            <if test="teacherId != null">
+                AND t.teacher_id = #{teacherId}
+            </if>
+            <if test="courseId != null">
+                AND t.course_id = #{courseId}
+            </if>
+            <if test="status != null">
+                AND t.status = #{status}
+            </if>
+        </where>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <!-- 查询学生的任务列表 -->
+    <select id="selectStudentTasks" resultMap="TaskResultMap">
+        SELECT t.*, c.course_name, u.real_name as teacher_name, cl.class_name,
+               (SELECT COUNT(*) FROM task_submit ts WHERE ts.task_id = t.id AND ts.user_id = #{userId}) as submit_count
+        FROM task t
+        LEFT JOIN course c ON t.course_id = c.id
+        LEFT JOIN sys_user u ON t.teacher_id = u.id
+        LEFT JOIN sys_class cl ON t.class_id = cl.id
+        WHERE t.class_id = #{classId} AND t.status = 1
+        ORDER BY t.deadline ASC
+    </select>
+
+    <!-- 查询任务详情 -->
+    <select id="selectTaskById" resultMap="TaskResultMap">
+        SELECT t.*, c.course_name, u.real_name as teacher_name, cl.class_name,
+               (SELECT COUNT(*) FROM task_submit ts WHERE ts.task_id = t.id) as submit_count,
+               (SELECT COUNT(*) FROM sys_user su WHERE su.class_id = t.class_id AND su.role_id = 4) as total_count
+        FROM task t
+        LEFT JOIN course c ON t.course_id = c.id
+        LEFT JOIN sys_user u ON t.teacher_id = u.id
+        LEFT JOIN sys_class cl ON t.class_id = cl.id
+        WHERE t.id = #{id}
+    </select>
+</mapper>

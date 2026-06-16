@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.notebook.mapper.SysMajorMapper">
+
+    <resultMap id="BaseResultMap" type="com.notebook.entity.SysMajor">
+        <id column="id" property="id"/>
+        <result column="major_name" property="majorName"/>
+        <result column="major_code" property="majorCode"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="dept_name" property="deptName"/>
+    </resultMap>
+
+    <!-- 查询所有专业（带院系名称） -->
+    <select id="selectAllWithDept" resultMap="BaseResultMap">
+        SELECT m.*, d.dept_name
+        FROM sys_major m
+        LEFT JOIN sys_department d ON m.dept_id = d.id
+        ORDER BY m.sort_order, m.id
+    </select>
+
+    <!-- 根据院系ID查询专业 -->
+    <select id="selectByDeptId" resultMap="BaseResultMap">
+        SELECT m.*, d.dept_name
+        FROM sys_major m
+        LEFT JOIN sys_department d ON m.dept_id = d.id
+        WHERE m.dept_id = #{deptId}
+        ORDER BY m.sort_order, m.id
+    </select>
+
+    <!-- 检查专业是否被课程使用 -->
+    <select id="countCoursesByMajorId" resultType="int">
+        SELECT COUNT(*) FROM course WHERE major_id = #{majorId}
+    </select>
+
+</mapper>

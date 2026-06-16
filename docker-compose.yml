@@ -1,0 +1,76 @@
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    platform: linux/amd64
+    container_name: note-system-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: note_system
+      MYSQL_USER: notebook
+      MYSQL_PASSWORD: notebook123
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/sql/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - note-network
+
+  # 后端服务
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: note-system-backend
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: note_system
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root123456
+      FILE_UPLOAD_PATH: /app/uploads/
+      FILE_BACKUP_PATH: /app/backup/
+      LOG_LEVEL: info
+    ports:
+      - "8080:8080"
+    volumes:
+      - backend_uploads:/app/uploads
+      - backend_backup:/app/backup
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - note-network
+
+  # 管理后台前端
+  frontend-admin:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    container_name: note-system-frontend-admin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - note-network
+
+networks:
+  note-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  backend_uploads:
+  backend_backup:

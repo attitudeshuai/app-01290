@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.notebook.mapper.CommentMapper">
+
+    <resultMap id="CommentResultMap" type="com.notebook.entity.Comment">
+        <id column="id" property="id"/>
+        <result column="note_id" property="noteId"/>
+        <result column="user_id" property="userId"/>
+        <result column="content" property="content"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="reply_user_id" property="replyUserId"/>
+        <result column="comment_type" property="commentType"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="reply_user_name" property="replyUserName"/>
+        <result column="reply_content" property="replyContent"/>
+        <result column="note_title" property="noteTitle"/>
+    </resultMap>
+
+    <!-- 查询笔记的评论列表 -->
+    <select id="selectByNoteId" resultMap="CommentResultMap">
+        SELECT c.*, u.real_name as user_name, u.avatar as user_avatar,
+               ru.real_name as reply_user_name,
+               (SELECT rc.content FROM comment rc WHERE rc.parent_id = c.id AND rc.status = 1 LIMIT 1) as reply_content
+        FROM comment c
+        LEFT JOIN sys_user u ON c.user_id = u.id
+        LEFT JOIN sys_user ru ON c.reply_user_id = ru.id
+        WHERE c.note_id = #{noteId} AND c.status = 1 AND (c.parent_id IS NULL OR c.parent_id = 0)
+        ORDER BY c.create_time ASC
+    </select>
+
+    <!-- 查询教师收到的提问列表（只显示未回复的，且父评论ID为空） -->
+    <select id="selectQuestionsByTeacher" resultMap="CommentResultMap">
+        SELECT c.*, u.real_name as user_name, u.avatar as user_avatar, n.title as note_title
+        FROM comment c
+        LEFT JOIN sys_user u ON c.user_id = u.id
+        LEFT JOIN note n ON c.note_id = n.id
+        WHERE n.user_id = #{teacherId} AND c.comment_type = 2 AND c.status = 1
+          AND (c.parent_id IS NULL OR c.parent_id = 0)
+          AND NOT EXISTS (SELECT 1 FROM comment r WHERE r.parent_id = c.id AND r.status = 1)
+        ORDER BY c.create_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,57 @@
+# 课堂笔记管理系统配置文件
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: note-system
+  # 数据源配置 (MySQL 5.5)
+  datasource:
+    driver-class-name: com.mysql.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:note_system}?useUnicode=true&characterEncoding=utf8&useSSL=false
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:123456}
+  # 文件上传配置
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 100MB
+  # Jackson配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    serialization:
+      write-dates-as-timestamps: false
+
+# MyBatis Plus配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.notebook.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# JWT配置
+jwt:
+  secret: ${JWT_SECRET:NoteSystemSecretKey2024}
+  expiration: ${JWT_EXPIRATION:86400000}  # 24小时
+
+# 文件上传路径
+file:
+  upload-path: ${FILE_UPLOAD_PATH:./uploads/}
+  backup-path: ${FILE_BACKUP_PATH:./backup/}
+
+# 日志配置
+logging:
+  level:
+    com.notebook: ${LOG_LEVEL:info}
+    com.notebook.mapper: ${LOG_LEVEL:info}

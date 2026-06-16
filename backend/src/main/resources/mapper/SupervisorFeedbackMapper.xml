@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.notebook.mapper.SupervisorFeedbackMapper">
+
+    <resultMap id="FeedbackResultMap" type="com.notebook.entity.SupervisorFeedback">
+        <id column="id" property="id"/>
+        <result column="supervisor_id" property="supervisorId"/>
+        <result column="feedback_type" property="feedbackType"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="related_course_id" property="relatedCourseId"/>
+        <result column="related_teacher_id" property="relatedTeacherId"/>
+        <result column="suggestion" property="suggestion"/>
+        <result column="status" property="status"/>
+        <result column="reply_content" property="replyContent"/>
+        <result column="reply_time" property="replyTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="supervisor_name" property="supervisorName"/>
+        <result column="course_name" property="courseName"/>
+        <result column="teacher_name" property="teacherName"/>
+    </resultMap>
+
+    <!-- 分页查询反馈列表 -->
+    <select id="selectFeedbackPage" resultMap="FeedbackResultMap">
+        SELECT f.*, u.real_name as supervisor_name, c.course_name, t.real_name as teacher_name
+        FROM supervisor_feedback f
+        LEFT JOIN sys_user u ON f.supervisor_id = u.id
+        LEFT JOIN course c ON f.related_course_id = c.id
+        LEFT JOIN sys_user t ON f.related_teacher_id = t.id
+        <where>
+            <if test="supervisorId != null">
+                AND f.supervisor_id = #{supervisorId}
+            </if>
+            <if test="status != null">
+                AND f.status = #{status}
+            </if>
+        </where>
+        ORDER BY f.create_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.notebook.mapper.TaskSubmitMapper">
+
+    <resultMap id="TaskSubmitResultMap" type="com.notebook.entity.TaskSubmit">
+        <id column="id" property="id"/>
+        <result column="task_id" property="taskId"/>
+        <result column="user_id" property="userId"/>
+        <result column="note_id" property="noteId"/>
+        <result column="content" property="content"/>
+        <result column="score" property="score"/>
+        <result column="status" property="status"/>
+        <result column="submit_time" property="submitTime"/>
+        <result column="user_name" property="userName"/>
+        <result column="note_title" property="noteTitle"/>
+    </resultMap>
+
+    <!-- 分页查询任务提交列表 -->
+    <select id="selectSubmitPage" resultMap="TaskSubmitResultMap">
+        SELECT ts.*, u.real_name as user_name, n.title as note_title
+        FROM task_submit ts
+        LEFT JOIN sys_user u ON ts.user_id = u.id
+        LEFT JOIN note n ON ts.note_id = n.id
+        WHERE ts.task_id = #{taskId}
+        ORDER BY ts.submit_time DESC
+    </select>
+
+    <!-- 统计任务提交数量 -->
+    <select id="countByTaskId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM task_submit WHERE task_id = #{taskId}
+    </select>
+</mapper>

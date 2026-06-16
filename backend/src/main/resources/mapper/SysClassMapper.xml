@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.notebook.mapper.SysClassMapper">
+
+    <resultMap id="ClassResultMap" type="com.notebook.entity.SysClass">
+        <id column="id" property="id"/>
+        <result column="class_name" property="className"/>
+        <result column="class_code" property="classCode"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="grade" property="grade"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="dept_name" property="deptName"/>
+    </resultMap>
+
+    <!-- 查询院系下的班级列表 -->
+    <select id="selectByDeptId" resultMap="ClassResultMap">
+        SELECT c.*, d.dept_name
+        FROM sys_class c
+        LEFT JOIN sys_department d ON c.dept_id = d.id
+        WHERE c.dept_id = #{deptId} AND c.status = 1
+        ORDER BY c.class_code
+    </select>
+</mapper>

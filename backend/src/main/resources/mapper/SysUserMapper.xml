@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.notebook.mapper.SysUserMapper">
+
+    <!-- 用户结果映射 -->
+    <resultMap id="UserResultMap" type="com.notebook.entity.SysUser">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="real_name" property="realName"/>
+        <result column="role_id" property="roleId"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="class_id" property="classId"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="avatar" property="avatar"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="role_name" property="roleName"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="class_name" property="className"/>
+    </resultMap>
+
+    <!-- 分页查询用户列表 -->
+    <select id="selectUserPage" resultMap="UserResultMap">
+        SELECT u.*, r.role_name, d.dept_name, c.class_name
+        FROM sys_user u
+        LEFT JOIN sys_role r ON u.role_id = r.id
+        LEFT JOIN sys_department d ON u.dept_id = d.id
+        LEFT JOIN sys_class c ON u.class_id = c.id
+        <where>
+            <if test="query.username != null and query.username != ''">
+                AND u.username LIKE CONCAT('%', #{query.username}, '%')
+            </if>
+            <if test="query.realName != null and query.realName != ''">
+                AND u.real_name LIKE CONCAT('%', #{query.realName}, '%')
+            </if>
+            <if test="query.roleId != null">
+                AND u.role_id = #{query.roleId}
+            </if>
+            <if test="query.status != null">
+                AND u.status = #{query.status}
+            </if>
+            <if test="query.deptId != null">
+                AND u.dept_id = #{query.deptId}
+            </if>
+            <if test="query.classId != null">
+                AND u.class_id = #{query.classId}
+            </if>
+        </where>
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- 根据ID查询用户详情 -->
+    <select id="selectUserById" resultMap="UserResultMap">
+        SELECT u.*, r.role_name, d.dept_name, c.class_name
+        FROM sys_user u
+        LEFT JOIN sys_role r ON u.role_id = r.id
+        LEFT JOIN sys_department d ON u.dept_id = d.id
+        LEFT JOIN sys_class c ON u.class_id = c.id
+        WHERE u.id = #{id}
+    </select>
+
+    <!-- 统计班级学生数量 -->
+    <select id="countByClassId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM sys_user WHERE class_id = #{classId} AND role_id = 4
+    </select>
+
+    <!-- 根据用户名查询用户 -->
+    <select id="selectByUsername" resultType="com.notebook.entity.SysUser">
+        SELECT * FROM sys_user WHERE username = #{username}
+    </select>
+</mapper>
