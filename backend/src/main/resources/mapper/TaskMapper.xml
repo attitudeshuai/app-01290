@@ -47,7 +47,7 @@
     <!-- 查询学生的任务列表 -->
     <select id="selectStudentTasks" resultMap="TaskResultMap">
         SELECT t.*, c.course_name, u.real_name as teacher_name, cl.class_name,
-               (SELECT COUNT(*) FROM task_submit ts WHERE ts.task_id = t.id) as submit_count
+               (SELECT COUNT(*) FROM task_submit ts WHERE ts.task_id = t.id AND ts.user_id = #{userId}) as submit_count
         FROM task t
         LEFT JOIN course c ON t.course_id = c.id
         LEFT JOIN sys_user u ON t.teacher_id = u.id
