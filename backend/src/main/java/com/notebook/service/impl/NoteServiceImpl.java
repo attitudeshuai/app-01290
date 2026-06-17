@@ -120,7 +120,7 @@ public class NoteServiceImpl implements NoteService {
             likeMapper.deleteById(existing.getId());
             // 减少点赞数
             LambdaUpdateWrapper<Note> updateWrapper = new LambdaUpdateWrapper<>();
-            updateWrapper.eq(Note::getId, noteId).setSql("like_count = like_count + 1");
+            updateWrapper.eq(Note::getId, noteId).setSql("like_count = like_count - 1");
             noteMapper.update(null, updateWrapper);
         } else {
             // 点赞
